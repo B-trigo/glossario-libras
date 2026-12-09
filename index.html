@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossário em Libras · Vídeos</title>
+<style>
+  :root { --blue:#185878; --sky:#009fe3; --orange:#ffbd59; --ink:#1d2b33; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Poppins, "Open Sans", system-ui, sans-serif; background:#185878; color: var(--ink); min-height:100vh; }
+  header { color:#fff; padding: 28px 24px 12px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size: 26px; letter-spacing: .02em; }
+  header p { margin:0; opacity:.85; font-size:14px; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 20px 56px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+  .card { background:#fff; border-radius:16px; padding:20px 18px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .term { font-weight:600; font-size:17px; margin:0; color: var(--blue); text-transform: uppercase; letter-spacing:.04em; word-break: break-word; }
+  .sign-btn { width:120px; height:120px; border:0; border-radius:50%; background: transparent; cursor:pointer; padding:0; display:grid; place-items:center; }
+  .sign-btn img { width:120px; height:120px; object-fit:contain; display:block; }
+  .sign-btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+  .status { font-size:13px; color:#5b6b74; margin:0; min-height:1.2em; }
+  .btn { font:inherit; font-size:14px; color: var(--blue); border:1.5px dashed var(--sky); border-radius:10px; padding:8px 12px; cursor:pointer; background:#f7fbfe; }
+  .btn:hover { background:#eaf6fd; }
+  .btn.solid { background: var(--orange); border:0; color: var(--ink); font-weight:600; }
+  .form { display:flex; width:100%; flex-direction:column; gap:8px; }
+  .form input { font:inherit; font-size:14px; padding:8px 10px; border:1.5px solid #c9d8df; border-radius:10px; width:100%; }
+  .form .or { font-size:12px; color:#5b6b74; margin:0; }
+  .form .row { display:flex; gap:8px; justify-content:center; }
+  .save { font:inherit; font-size:14px; color:#fff; background: var(--blue); border:0; border-radius:10px; padding:8px 14px; cursor:pointer; }
+  .cancel { font:inherit; font-size:14px; color: var(--blue); background:transparent; border:0; padding:8px 10px; cursor:pointer; }
+  .error { font-size:12px; color:#b42318; margin:0; display:none; }
+  .error.show { display:block; }
+  .add-card { background: rgba(255,255,255,.12); border:2px dashed rgba(255,255,255,.55); border-radius:16px; padding:22px 18px; color:#fff; justify-content:center; min-height:200px; }
+  .add-card .btn { background: var(--orange); color: var(--ink); border:0; font-weight:600; }
+  .add-card .form input { border-color:#fff; }
+
+  .overlay { position:fixed; inset:0; background: rgba(15,35,48,.72); display:none; align-items:center; justify-content:center; padding:20px; z-index:10; }
+  .overlay.open { display:flex; }
+  .frame { position:relative; width: min(480px, 90vw); aspect-ratio: 1 / 1; background:#0c1d27; border-radius:18px; overflow:hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .frame video, .frame iframe { width:100%; height:100%; border:0; display:block; object-fit:contain; background:#0c1d27; }
+  .close { position:absolute; top:10px; right:10px; z-index:2; width:40px; height:40px; border-radius:50%; border:0; background: var(--orange); color: var(--ink); font-size:24px; line-height:1; cursor:pointer; font-weight:600; }
+  .close:focus-visible { outline: 3px solid #fff; }
+  .frame-title { position:absolute; left:12px; bottom:10px; color:#fff; font-size:14px; background: rgba(24,88,120,.85); padding:4px 10px; border-radius:8px; pointer-events:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Glossário em Libras</h1>
+  <p>Clique no símbolo para abrir o sinal em vídeo</p>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Vídeo do sinal">
+  <div class="frame">
+    <button class="close" id="close" aria-label="Fechar vídeo">×</button>
+    <div id="slot" style="width:100%;height:100%"></div>
+    <div class="frame-title" id="frame-title"></div>
+  </div>
+</div>
+
+<script>
+  // Símbolo das mãos: salve o PNG na mesma pasta com o nome simbolo.png
+  const SYMBOL = 'simbolo.png';
+  const STORE_KEY = 'libras-topicos-site-v1';
+  const DEFAULTS = [
+    { term: 'Informática', link: '' },
+    { term: 'Rede', link: '' },
+    { term: 'Servidor', link: '' }
+  ];
+
+  // Cada tópico: nome, link (YouTube, Vimeo, Drive) e, se for arquivo local, uma URL temporária
+  let topics = DEFAULTS.map(t => ({ ...t }));
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (Array.isArray(raw)) topics = raw;
+  } catch (e) {}
+
+  let adding = false;
+  let editingIndex = null;
+  const localFiles = {};   // índice -> URL do arquivo escolhido nesta sessão
+
+  function saveTopics() {
+    const data = topics.map(t => ({ term: t.term, link: t.link }));
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function toEmbed(url) {
+    const u = (url || '').trim();
+    if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(u)) return { type: 'video', src: u };
+    let m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+    if (m) return { type: 'iframe', src: 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1&rel=0' };
+    m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (m) return { type: 'iframe', src: 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1' };
+    m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/open\?id=([\w-]+)/);
+    if (m) return { type: 'iframe', src: 'https://drive.google.com/file/d/' + m[1] + '/preview' };
+    return null;
+  }
+
+  const grid = document.getElementById('grid');
+  const overlay = document.getElementById('overlay');
+  const slot = document.getElementById('slot');
+  const frameTitle = document.getElementById('frame-title');
+
+  function openVideo(topic, index) {
+    slot.innerHTML = '';
+    const embed = localFiles[index] ? { type: 'video', src: localFiles[index] } : toEmbed(topic.link);
+    if (!embed) return;
+    let el;
+    if (embed.type === 'video') {
+      el = document.createElement('video');
+      el.src = embed.src;
+      el.controls = true;
+      el.autoplay = true;
+      el.playsInline = true;
+    } else {
+      el = document.createElement('iframe');
+      el.src = embed.src;
+      el.allow = 'autoplay; fullscreen; picture-in-picture';
+      el.allowFullscreen = true;
+    }
+    el.title = topic.term;
+    slot.appendChild(el);
+    frameTitle.textContent = topic.term;
+    overlay.classList.add('open');
+  }
+  function closeVideo() {
+    overlay.classList.remove('open');
+    slot.innerHTML = '';
+  }
+  document.getElementById('close').addEventListener('click', closeVideo);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeVideo(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVideo(); });// Formulário: nome, link ou arquivo de vídeo do computador
+  function topicForm(initial, index, onSave, onCancel) {
+    const form = document.createElement('div');
+    form.className = 'form';
+    const name = document.createElement('input');
+    name.type = 'text';
+    name.placeholder = 'Nome do sinal';
+    name.value = initial.term || '';
+    const url = document.createElement('input');
+    url.type = 'url';
+    url.placeholder = 'Link (YouTube, Vimeo, Drive) ou nome do arquivo, ex.: informatica.mp4';
+    url.value = initial.link || '';
+    const or = document.createElement('p');
+    or.className = 'or';
+    or.textContent = 'ou escolha um vídeo do seu computador (só nesta sessão)';
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = 'video/*';
+    let pickedFile = null;
+    file.addEventListener('change', () => { pickedFile = file.files[0] || null; if (pickedFile) url.value = ''; });
+    const err = document.createElement('p');
+    err.className = 'error';
+    err.textContent = 'Dê um nome ao sinal e use um link válido ou um arquivo de vídeo.';
+    const row = document.createElement('div');
+    row.className = 'row';
+    const save = document.createElement('button');
+    save.className = 'save';
+    save.textContent = 'Salvar';
+    const cancel = document.createElement('button');
+    cancel.className = 'cancel';
+    cancel.textContent = 'Cancelar';
+    row.append(save, cancel);
+    form.append(name, url, or, file, err, row);
+
+    save.addEventListener('click', () => {
+      const link = url.value.trim();
+      const term = name.value.trim();
+      if (!term || (link && !toEmbed(link)) || (!link && !pickedFile && !localFiles[index] && !initial.link)) {
+        err.classList.add('show'); return;
+      }
+      onSave({ term, link, file: pickedFile });
+    });
+    cancel.addEventListener('click', onCancel);
+    name.addEventListener('keydown', e => { if (e.key === 'Enter') save.click(); });
+    url.addEventListener('keydown', e => { if (e.key === 'Enter') save.click(); });
+    return form;
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    topics.forEach((topic, i) => {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const term = document.createElement('p');
+      term.className = 'term';
+      term.textContent = topic.term;
+
+      const btn = document.createElement('button');
+      btn.className = 'sign-btn';
+      btn.setAttribute('aria-label', 'Ver vídeo: ' + topic.term);
+      const img = document.createElement('img');
+      img.src = SYMBOL; img.alt = '';
+      btn.appendChild(img);
+      btn.addEventListener('click', () => {
+        if (!topic.link && !localFiles[i]) { editingIndex = i; render(); return; }
+        openVideo(topic, i);
+      });
+
+      const status = document.createElement('p');
+      status.className = 'status';
+      status.textContent = localFiles[i] ? 'Vídeo do computador' : (topic.link ? 'Link salvo' : 'Sem vídeo');
+
+      const edit = document.createElement('button');
+      edit.className = 'btn';
+      edit.textContent = editingIndex === i ? 'Fechar' : 'Editar nome e vídeo';
+      edit.addEventListener('click', () => { editingIndex = editingIndex === i ? null : i; render(); });
+
+      card.append(term, btn, status, edit);
+
+      if (editingIndex === i) {
+        card.appendChild(topicForm(topic, i, ({ term: t, link, file }) => {
+          topic.term = t;
+          topic.link = link;
+          if (file) localFiles[i] = URL.createObjectURL(file);
+          else if (link) delete localFiles[i];
+          saveTopics(); editingIndex = null; render();
+        }, () => { editingIndex = null; render(); }));
+      }
+      grid.appendChild(card);
+    });   const add = document.createElement('article');
+    add.className = 'card add-card';
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn';
+    addBtn.textContent = adding ? 'Fechar' : '+ Adicionar tópico';
+    addBtn.addEventListener('click', () => { adding = !adding; render(); });
+    add.appendChild(addBtn);
+    if (adding) {
+      const n = topics.length;
+      add.appendChild(topicForm({ term: '', link: '' }, n, ({ term, link, file }) => {
+        topics.push({ term, link });
+        if (file) localFiles[n] = URL.createObjectURL(file);
+        saveTopics(); adding = false; render();
+      }, () => { adding = false; render(); }));
+    }
+    grid.appendChild(add);
+  }
+
+  render();
+</script>
+</body>
+</html>
