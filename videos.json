@@ -118,5 +118,181 @@
   {
     "term": "Integridade dos dados",
     "link": ""
+  },
+  {
+    "term": "Endereço lógico",
+    "link": ""
+  },
+  {
+    "term": "Endereçamento físico",
+    "link": ""
+  },
+  {
+    "term": "Datagrama",
+    "link": ""
+  },
+  {
+    "term": "Roteamento",
+    "link": ""
+  },
+  {
+    "term": "Congestionamento",
+    "link": ""
+  },
+  {
+    "term": "Rotas estáticas",
+    "link": ""
+  },
+  {
+    "term": "Qualidade de Serviço (QoS)",
+    "link": ""
+  },
+  {
+    "term": "Pacotes",
+    "link": ""
+  },
+  {
+    "term": "Segmentação",
+    "link": ""
+  },
+  {
+    "term": "Confirmação de mensagens",
+    "link": ""
+  },
+  {
+    "term": "Criptografia",
+    "link": ""
+  },
+  {
+    "term": "Compressão",
+    "link": ""
+  },
+  {
+    "term": "Conversão de códigos",
+    "link": ""
+  },
+  {
+    "term": "Autenticação",
+    "link": ""
+  },
+  {
+    "term": "Portas de comunicação",
+    "link": ""
+  },
+  {
+    "term": "Roteador",
+    "link": ""
+  },
+  {
+    "term": "Switch",
+    "link": ""
+  },
+  {
+    "term": "Hub",
+    "link": ""
+  },
+  {
+    "term": "Modem",
+    "link": ""
+  },
+  {
+    "term": "Placa de rede",
+    "link": ""
+  },
+  {
+    "term": "Bluetooth",
+    "link": ""
+  },
+  {
+    "term": "Interconexão",
+    "link": ""
+  },
+  {
+    "term": "Inter-rede (internetwork)",
+    "link": ""
+  },
+  {
+    "term": "Host",
+    "link": ""
+  },
+  {
+    "term": "LAN",
+    "link": ""
+  },
+  {
+    "term": "MAN",
+    "link": ""
+  },
+  {
+    "term": "WAN",
+    "link": ""
+  },
+  {
+    "term": "Fluxo de bytes",
+    "link": ""
+  },
+  {
+    "term": "Conexão",
+    "link": ""
+  },
+  {
+    "term": "Entrega confiável",
+    "link": ""
+  },
+  {
+    "term": "Ordem de transmissão",
+    "link": ""
+  },
+  {
+    "term": "Meios de transmissão",
+    "link": ""
+  },
+  {
+    "term": "Bit",
+    "link": ""
+  },
+  {
+    "term": "Enlace físico",
+    "link": ""
+  },
+  {
+    "term": "Meios guiados",
+    "link": ""
+  },
+  {
+    "term": "Meios não guiados",
+    "link": ""
+  },
+  {
+    "term": "Interferência eletromagnética",
+    "link": ""
+  },
+  {
+    "term": "Blindagem",
+    "link": ""
+  },
+  {
+    "term": "Largura de banda",
+    "link": ""
+  },
+  {
+    "term": "Repetidor",
+    "link": ""
+  },
+  {
+    "term": "Cobre",
+    "link": ""
+  },
+  {
+    "term": "Sem fio",
+    "link": ""
+  },
+  {
+    "term": "Par trançado",
+    "link": ""
+  },
+  {
+    "term": "Cabo coaxial",
+    "link": ""
   }
 ]
