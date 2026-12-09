@@ -20,6 +20,7 @@
   .sign-btn.available:focus-visible { outline:3px solid var(--orange); outline-offset:4px; }
   .sign-btn img { width:120px; height:120px; object-fit:contain; display:block; }
   .status { font-size:13px; color:#5b6b74; margin:0; min-height:1.2em; }
+  .message { color:#fff; text-align:center; padding:20px; }
   .overlay { position:fixed; inset:0; background:rgba(15,35,48,.78); display:none; align-items:center; justify-content:center; padding:20px; z-index:10; }
   .overlay.open { display:flex; }
   .frame { position:relative; width:min(560px,92vw); aspect-ratio:1/1; background:#0c1d27; border-radius:18px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.35); }
@@ -35,7 +36,7 @@
   <h1>Glossário em Libras</h1>
   <p>Clique no símbolo para assistir ao sinal nesta página</p>
 </header>
-<main><div class="grid" id="grid"></div></main>
+<main><div class="grid" id="grid"></div><p class="message" id="message">Carregando glossário…</p></main>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Vídeo do sinal">
   <div class="frame">
@@ -46,15 +47,8 @@
 </div>
 
 <script>
-  // Edite a lista abaixo pelo GitHub para publicar termos e vídeos para todos.
-  // Pode usar um arquivo do repositório, como 'informatica.mp4.mp4', ou link do YouTube,
-  // Vimeo ou Google Drive. No Drive, configure o arquivo como "Qualquer pessoa com o link – Leitor".
+  // Os termos e links ficam em videos.json para facilitar a atualização pelo GitHub.
   const SYMBOL = 'simbolo.png';
-  const TOPICS = [
-    { term: 'Informática', link: 'informatica.mp4.mp4' },
-    { term: 'Rede', link: '' },
-    { term: 'Servidor', link: '' }
-  ];
 
   function toEmbed(url) {
     const value = (url || '').trim();
@@ -72,6 +66,7 @@
   const overlay = document.getElementById('overlay');
   const slot = document.getElementById('slot');
   const frameTitle = document.getElementById('frame-title');
+  const message = document.getElementById('message');
 
   function openVideo(topic) {
     const embed = toEmbed(topic.link);
@@ -106,33 +101,47 @@
   overlay.addEventListener('click', event => { if (event.target === overlay) closeVideo(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeVideo(); });
 
-  TOPICS.forEach(topic => {
-    const card = document.createElement('article');
-    card.className = 'card';
-    const term = document.createElement('p');
-    term.className = 'term';
-    term.textContent = topic.term;
-    const button = document.createElement('button');
-    button.className = 'sign-btn';
-    button.type = 'button';
-    button.setAttribute('aria-label', 'Ver vídeo: ' + topic.term);
-    const image = document.createElement('img');
-    image.src = SYMBOL;
-    image.alt = '';
-    button.appendChild(image);
-    const status = document.createElement('p');
-    status.className = 'status';
-    const hasVideo = Boolean(toEmbed(topic.link));
-    status.textContent = hasVideo ? 'Clique no símbolo para assistir' : 'Vídeo ainda não adicionado';
-    if (hasVideo) {
-      button.classList.add('available');
-      button.addEventListener('click', () => openVideo(topic));
-    } else {
-      button.disabled = true;
+  async function loadTopics() {
+    try {
+      const response = await fetch('videos.json');
+      if (!response.ok) throw new Error('Não foi possível carregar videos.json');
+      const topics = await response.json();
+      if (!Array.isArray(topics)) throw new Error('Formato inválido em videos.json');
+      message.hidden = true;
+      topics.forEach(topic => {
+        if (!topic || typeof topic.term !== 'string' || typeof topic.link !== 'string') return;
+        const card = document.createElement('article');
+        card.className = 'card';
+        const term = document.createElement('p');
+        term.className = 'term';
+        term.textContent = topic.term;
+        const button = document.createElement('button');
+        button.className = 'sign-btn';
+        button.type = 'button';
+        button.setAttribute('aria-label', 'Ver vídeo: ' + topic.term);
+        const image = document.createElement('img');
+        image.src = SYMBOL;
+        image.alt = '';
+        button.appendChild(image);
+        const status = document.createElement('p');
+        status.className = 'status';
+        const hasVideo = Boolean(toEmbed(topic.link));
+        status.textContent = hasVideo ? 'Clique no símbolo para assistir' : 'Vídeo ainda não adicionado';
+        if (hasVideo) {
+          button.classList.add('available');
+          button.addEventListener('click', () => openVideo(topic));
+        } else {
+          button.disabled = true;
+        }
+        card.append(term, button, status);
+        grid.appendChild(card);
+      });
+    } catch (error) {
+      message.textContent = 'Não foi possível carregar os vídeos. Verifique o arquivo videos.json.';
+      console.error(error);
     }
-    card.append(term, button, status);
-    grid.appendChild(card);
-  });
+  }
+  loadTopics();
 </script>
 </body>
 </html>
