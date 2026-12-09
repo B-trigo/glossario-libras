@@ -22,5 +22,37 @@
   {
     "term": "Transmissão de dados",
     "link": ""
+  },
+  {
+    "term": "Endereço IP",
+    "link": ""
+  },
+  {
+    "term": "Estações de trabalho",
+    "link": ""
+  },
+  {
+    "term": "Backbone",
+    "link": ""
+  },
+  {
+    "term": "TCP/IP",
+    "link": ""
+  },
+  {
+    "term": "Comutação de pacotes",
+    "link": ""
+  },
+  {
+    "term": "Mensagens",
+    "link": ""
+  },
+  {
+    "term": "Processamento distribuído",
+    "link": ""
+  },
+  {
+    "term": "Protocolo de comunicação",
+    "link": ""
   }
 ]
