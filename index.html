@@ -12,8 +12,12 @@
   header h1 { margin:0 0 6px; font-size:26px; letter-spacing:.02em; }
   header p { margin:0; opacity:.85; font-size:14px; }
   main { max-width:960px; margin:0 auto; padding:16px 20px 56px; }
+  .search-wrap { max-width:560px; margin:0 auto 24px; }
+  .search { width:100%; height:48px; border:0; border-radius:12px; padding:0 16px; font:inherit; font-size:16px; color:var(--ink); box-shadow:0 6px 18px rgba(10,35,48,.18); }
+  .search:focus { outline:3px solid var(--orange); }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:20px; }
   .card { background:#fff; border-radius:16px; padding:20px 18px 18px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .card.hidden { display:none; }
   .term { font-weight:600; font-size:17px; margin:0; color:var(--blue); text-transform:uppercase; letter-spacing:.04em; word-break:break-word; }
   .sign-btn { width:120px; height:120px; border:0; border-radius:50%; background:transparent; padding:0; display:grid; place-items:center; }
   .sign-btn.available { cursor:pointer; }
@@ -40,7 +44,13 @@
   <h1>Glossário em Libras</h1>
   <p>Clique no símbolo para assistir ao sinal nesta página</p>
 </header>
-<main><div class="grid" id="grid"></div><p class="message" id="message">Carregando glossário…</p></main>
+<main>
+  <div class="search-wrap">
+    <input class="search" id="search" type="search" placeholder="Pesquisar palavra ou sinal…" aria-label="Pesquisar palavras">
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="message" id="message">Carregando glossário…</p>
+</main>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Vídeo do sinal">
   <div class="frame">
@@ -51,8 +61,15 @@
 </div>
 
 <script>
-  // Os termos e links ficam em videos.json para facilitar a atualização pelo GitHub.
   const SYMBOL = 'simbolo.png';
+
+  function normalizeText(text) {
+    return (text || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
 
   function toEmbed(url) {
     const value = (url || '').trim();
@@ -71,6 +88,7 @@
   const slot = document.getElementById('slot');
   const frameTitle = document.getElementById('frame-title');
   const message = document.getElementById('message');
+  const search = document.getElementById('search');
 
   function openVideo(topic) {
     const embed = toEmbed(topic.link);
@@ -105,6 +123,14 @@
   overlay.addEventListener('click', event => { if (event.target === overlay) closeVideo(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeVideo(); });
 
+  search.addEventListener('input', () => {
+    const query = normalizeText(search.value);
+    document.querySelectorAll('.card').forEach(card => {
+      const term = normalizeText(card.dataset.term);
+      card.classList.toggle('hidden', !term.includes(query));
+    });
+  });
+
   async function loadTopics() {
     try {
       const response = await fetch('videos.json');
@@ -116,6 +142,7 @@
         if (!topic || typeof topic.term !== 'string' || typeof topic.link !== 'string') return;
         const card = document.createElement('article');
         card.className = 'card';
+        card.dataset.term = topic.term;
         const term = document.createElement('p');
         term.className = 'term';
         term.textContent = topic.term;
