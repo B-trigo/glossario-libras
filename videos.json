@@ -54,5 +54,69 @@
   {
     "term": "Protocolo de comunicação",
     "link": ""
+  },
+  {
+    "term": "Arquitetura de rede",
+    "link": ""
+  },
+  {
+    "term": "Camadas",
+    "link": ""
+  },
+  {
+    "term": "Modularização",
+    "link": ""
+  },
+  {
+    "term": "Sistema aberto",
+    "link": ""
+  },
+  {
+    "term": "Entidade de camada",
+    "link": ""
+  },
+  {
+    "term": "Hierarquia de protocolos",
+    "link": ""
+  },
+  {
+    "term": "Camadas par(peerlayer)",
+    "link": ""
+  },
+  {
+    "term": "Implementação distribuída",
+    "link": ""
+  },
+  {
+    "term": "Protocolo",
+    "link": ""
+  },
+  {
+    "term": "Serviço",
+    "link": ""
+  },
+  {
+    "term": "Interface",
+    "link": ""
+  },
+  {
+    "term": "Encapsulamento",
+    "link": ""
+  },
+  {
+    "term": "Cabeçalho",
+    "link": ""
+  },
+  {
+    "term": "Conteúdo (payload)",
+    "link": ""
+  },
+  {
+    "term": "Controle de fluxo",
+    "link": ""
+  },
+  {
+    "term": "Integridade dos dados",
+    "link": ""
   }
 ]
